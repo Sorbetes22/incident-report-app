@@ -12,12 +12,12 @@ import { Platform } from "react-native";
 // 👇 Pega aquí la configuración de TU proyecto de Firebase
 // (Consola de Firebase > Configuración del proyecto > Tus apps > App web)
 const firebaseConfig = {
-  apiKey: "TU_API_KEY",
-  authDomain: "TU_PROYECTO.firebaseapp.com",
-  projectId: "TU_PROYECTO",
-  storageBucket: "TU_PROYECTO.firebasestorage.app",
-  messagingSenderId: "TU_SENDER_ID",
-  appId: "TU_APP_ID",
+  apiKey: "AIzaSyDOimhif6WnQ8YTDmf3yvdgc7jhhSvmKwQ",
+  authDomain: "incident-report-app-a9376.firebaseapp.com",
+  projectId: "incident-report-app-a9376",
+  storageBucket: "incident-report-app-a9376.firebasestorage.app",
+  messagingSenderId: "1049507387869",
+  appId: "1:1049507387869:web:ea26a165648b262c967e34",
 };
 
 // Inicializar Firebase (solo una vez, aunque la app se recargue)
