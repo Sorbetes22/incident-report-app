@@ -1,56 +1,78 @@
-# Welcome to your Expo app 👋
+# Incident Report App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+App para reportar incidentes hecha con React Native, Expo, TypeScript, Expo Router y Firebase.
 
-## Get started
+## Qué hace
 
-1. Install dependencies
+- **Login**: iniciar sesión o crear cuenta con correo y contraseña (Firebase Authentication).
+- **Dashboard**: lista de reportes en tiempo real desde Cloud Firestore, con su gravedad por color.
+- **Nuevo reporte**: formulario con título, ubicación, categoría, gravedad y descripción.
+- **Detalles**: muestra toda la información de un reporte.
+- **Cerrar sesión**: botón en el header del dashboard.
+- **Sesión persistente**: si cierras y vuelves a abrir la app, sigues con tu sesión (AsyncStorage en el celular).
+- Las pantallas de la app están protegidas: sin sesión siempre te manda al login.
 
-   ```bash
-   npm install
-   ```
+## Estructura
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```text
+src/
+  firebaseConfig.ts        # Configuración de Firebase (aquí va tu API key)
+  app/
+    _layout.tsx            # Decide si mostrar login o la app según la sesión
+    (auth)/
+      login.tsx            # Login y registro
+    (app)/
+      _layout.tsx          # Header y botón de cerrar sesión
+      index.tsx            # Dashboard
+      report.tsx           # Nuevo reporte
+      details/[id].tsx     # Detalles de un reporte
+  components/              # IncidentCard, SeverityBadge, ChipSelector
+  constants/theme.ts       # Colores, gravedades y categorías
+  context/AuthContext.tsx  # Usuario actual y estado de la sesión
+  services/incidentService.ts  # Leer y guardar reportes en Firestore
+  types/firebase.d.ts      # Tipo que le falta a Firebase para React Native
+  utils/authErrors.ts      # Mensajes de error en español
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Configurar Firebase
 
-### Other setup steps
+1. En [console.firebase.google.com](https://console.firebase.google.com/) crea un proyecto.
+2. **Authentication** > Comenzar > **Correo electrónico/contraseña** > Habilitar.
+3. **Firestore Database** > Crear base de datos.
+4. En **Reglas** de Firestore pega:
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+   ```text
+   rules_version = '2';
+   service cloud.firestore {
+     match /databases/{database}/documents {
+       match /incidents/{incidentId} {
+         allow read: if request.auth != null;
+         allow create: if request.auth != null
+           && request.resource.data.inspectorId == request.auth.uid;
+       }
+     }
+   }
+   ```
 
-## Learn more
+5. Configuración del proyecto > Tus apps > agrega una **app web** y copia el `firebaseConfig` en `src/firebaseConfig.ts`.
 
-To learn more about developing your project with Expo, look at the following resources:
+## Cómo se creó
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npx create-expo-app@latest incident-report-app
+npm run reset-project
+npx expo install firebase @react-native-async-storage/async-storage
+```
 
-## Join the community
+## Cómo correrla
 
-Join our community of developers creating universal apps.
+```bash
+npm install
+npm start
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Para abrirla en el navegador:
+
+```bash
+npm run web
+```
